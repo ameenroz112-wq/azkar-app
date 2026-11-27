@@ -15,12 +15,20 @@ jobs:
       - name: Setup Capacitor and Build APK
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
-          npx cap init "مواقيت والأذكار" "com.azkar.sunrise" --web-dir www
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          npx cap init "AzkarApp" "com.azkar.sunrise" --web-dir www
           npx cap add android
-          sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" \/>\n<application/' android/app/src/main/AndroidManifest.xml
-          npx cap sync
-          cd android && ./gradlew assembleDebug
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          t = open(p).read()
+          perms = "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n    <uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" />\n    "
+          open(p, "w").write(t.replace("<application", perms + "<application", 1))
+          s = "android/app/src/main/res/values/strings.xml"
+          st = open(s).read().replace("AzkarApp", "مواقيت والأذكار")
+          open(s, "w").write(st)
+          '
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Azkar-App-APK
