@@ -14,31 +14,12 @@ jobs:
           java-version: '17'
       - name: Build APK
         run: |
-          cat << 'EOF' > package.json
-          {
-            "name": "azkar-app",
-            "version": "1.0.0",
-            "dependencies": {
-              "@capacitor/core": "^6.0.0",
-              "@capacitor/android": "^6.0.0",
-              "@capacitor/local-notifications": "^6.0.0"
-            },
-            "devDependencies": {
-              "@capacitor/cli": "^6.0.0"
-            }
-          }
-          EOF
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.azkar.sunrise",
-            "appName": "AzkarApp",
-            "webDir": "www"
-          }
-          EOF
+          node -e 'fs.writeFileSync("package.json", JSON.stringify({name:"azkar-app",version:"1.0.0",dependencies:{"@capacitor/core":"^6.0.0","@capacitor/android":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},devDependencies:{"@capacitor/cli":"^6.0.0"}}))'
+          node -e 'fs.writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.azkar.sunrise",appName:"AzkarApp",webDir:"www"}))'
           npm install
           npx cap add android
-          sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/AzkarApp/مواقيت والأذكار/g' android/app/src/main/res/values/strings.xml
+          node -e 'let m=fs.readFileSync("android/app/src/main/AndroidManifest.xml","utf8"); fs.writeFileSync("android/app/src/main/AndroidManifest.xml", m.replace("<application", "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />\n<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" />\n<application"))'
+          node -e 'let s=fs.readFileSync("android/app/src/main/res/values/strings.xml","utf8"); fs.writeFileSync("android/app/src/main/res/values/strings.xml", s.replace(/AzkarApp/g, "مواقيت والأذكار"))'
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
