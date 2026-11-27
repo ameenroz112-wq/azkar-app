@@ -17,10 +17,7 @@ jobs:
       - name: Prepare Web Files and Build APK
         run: |
           mkdir -p www
-          if [ ! -f www/index.html ]; then
-            HTML_FILE=$(find . -maxdepth 3 -name "*.html" | head -n 1)
-            cp "$HTML_FILE" www/index.html
-          fi
+          cp .github/workflows/www/index.html www/index.html
           node -e 'const fs=require("fs"); fs.writeFileSync("package.json", JSON.stringify({name:"azkar-app",version:"1.0.0",dependencies:{"@capacitor/core":"^6.0.0","@capacitor/android":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},devDependencies:{"@capacitor/cli":"^6.0.0"}}))'
           node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.azkar.sunrise",appName:"AzkarApp",webDir:"www"}))'
           npm install
