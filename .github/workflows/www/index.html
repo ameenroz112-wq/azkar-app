@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مواقيت وأذكار الشروق والغروب</title>
+  <!-- Load Tailwind CSS for responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Arabic-friendly Inter & Noto Naskh / Cairo fonts via Google Fonts with graceful fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            oasis: {
+              50: '#f2fbf7',
+              100: '#d9f3e7',
+              500: '#0d9488',
+              600: '#0f766e',
+              700: '#115e59',
+              900: '#134e4a',
+            },
+            ambergold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth animations and refined visual polish */
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.03); opacity: 0.92; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2.4s ease-in-out infinite;
+    }
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .alert-enter {
+      animation: slideDownFade 0.3s ease-out forwards;
+    }
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 110, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 118, 110, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 selection:bg-teal-200 selection:text-teal-900">
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-teal-600/20">
+          <!-- Sun & Crescent SVG Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            مواقيت وأذكار الشروق والغروب
+          </h1>
+          <p id="liveClockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            جاري تهيئة الوقت والموقع...
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sound Toggle Button -->
+        <button id="soundToggleBtn" type="button"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold"
+          title="تفعيل أو كتم نغمة التنبيه">
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel" class="hidden sm:inline">الصوت مفعل</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="themeToggleBtn" type="button"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition text-xs font-semibold"
+          title="تبديل الوضع الليلي والنهاري">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <!-- Notification Permission CTA -->
+        <button id="requestPermBtn" type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-sm shadow-teal-600/25 transition flex items-center gap-2">
+          <span>تفعيل الإشعارات</span>
+          <span id="permBadge" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20">غير مفعل</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- In-App Active Alert Banner Container -->
+  <div id="inAppBannerContainer" class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 empty:pt-0 space-y-2" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- Top Hero Grid: Location & Solar/Prayer Times Card + Next Reminder Countdown -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Location & Solar Metrics (7 cols) -->
+      <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 text-xs font-bold mb-2">
+              <span>📍</span>
+              <span id="locationNameText">عمّان، الأردن</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              حساب الشروق والغروب والمواقيت الفلكية
+            </h2>
+            <p id="coordsText" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              الإحداثيات: 31.9539° شمالاً، 35.9106° شرقاً
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="gpsBtn" type="button"
+              class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-teal-300 text-xs font-bold border border-slate-200 dark:border-slate-700 transition">
+              🎯 تحديد موقعي GPS
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual City Selector & Custom Coordinates -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+          <div class="sm:col-span-2">
+            <label for="citySelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              اختيار مدينة يدوياً (بديل احتياطي لـ GPS)
+            </label>
+            <select id="citySelect"
+              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="amman">عمّان — الأردن</option>
+              <option value="riyadh">الرياض — السعودية</option>
+              <option value="makkah">مكة المكرمة — السعودية</option>
+              <option value="madinah">المدينة المنورة — السعودية</option>
+              <option value="cairo">القاهرة — مصر</option>
+              <option value="dubai">دبي — الإمارات</option>
+              <option value="doha">الدوحة — قطر</option>
+              <option value="kuwait">مدينة الكويت — الكويت</option>
+              <option value="beirut">بيروت — لبنان</option>
+              <option value="jerusalem">القدس — فلسطين</option>
+              <option value="baghdad">بغداد — العراق</option>
+              <option value="casablanca">الدار البيضاء — المغرب</option>
+              <option value="tunis">تونس — تونس</option>
+              <option value="istanbul">إسطنبول — تركيا</option>
+              <option value="london">لندن — المملكة المتحدة</option>
+            </select>
+          </div>
+          <div>
+            <label for="iqamahDelayInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+              مدة الإقامة بعد الأذان (دقيقة)
+            </label>
+            <input id="iqamahDelayInput" type="number" min="5" max="45" value="15"
+              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <!-- Key Solar & Prayer Times Strip -->
+        <div id="timesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Next Scheduled Azkar Countdown Card (5 cols) -->
+      <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 text-white p-5 sm:p-6 shadow-md flex flex-col justify-between relative overflow-hidden">
+        <!-- Decorative subtle circle -->
+        <div class="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-14 -right-14 w-48 h-48 rounded-full bg-teal-300/15 blur-2xl"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+              الذكر القادم المجدول
+            </span>
+            <span id="nextSlotTimeBadge" class="text-xs font-bold bg-black/25 px-3 py-1 rounded-full">--:--</span>
+          </div>
+
+          <h3 id="nextSlotTitle" class="text-xl font-extrabold text-white mb-2">
+            جاري الحساب...
+          </h3>
+          <p id="nextSlotQuote" class="text-sm sm:text-base leading-relaxed text-teal-50 bg-white/10 rounded-2xl p-3.5 border border-white/10">
+            ...
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="block text-[11px] text-teal-200">الوقت المتبقي</span>
+            <span id="nextCountdown" class="text-2xl sm:text-3xl font-extrabold tracking-wider text-amber-300 font-mono">
+              00:00:00
+            </span>
+          </div>
+          <button id="testNextSlotBtn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+            تجربة إشعار هذا الذكر الآن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheduled Azkar & Reminders Slots Section -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            جدول الأذكار والتنبيهات اليومية (7 مواقيت مخصصة)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            تتحدث أذكار الصباح والمساء تلقائياً وفق الشروق والغروب الفعلي لموقعك، ويمكنك تفعيل أو تعطيل أي تنبيه أو اختباره فوراً.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="enableAllSlotsBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-bold border border-teal-200 dark:border-teal-800 transition">
+            تفعيل الكل
+          </button>
+          <button id="resetTriggeredBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition">
+            إعادة ضبط سجل اليوم
+          </button>
+        </div>
+      </div>
+
+      <!-- 7 Cards Container -->
+      <div id="slotsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Detailed Azkar Reader / Quick Copy Modal-like Drawer Box -->
+    <section id="azkarBundleSection" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-bold text-teal-600 dark:text-teal-400">موسوعة الأذكار المرتبطة بالمواقيت</span>
+          <h3 id="bundleHeading" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            أذكار الصباح (بعد الشروق)
+          </h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-bundle="morning" class="bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white transition">الصباح</button>
+          <button type="button" data-bundle="evening" class="bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">المساء</button>
+          <button type="button" data-bundle="midnight" class="bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">بعد ١٢ ليلاً</button>
+          <button type="button" data-bundle="iqamah" class="bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">أثناء الإقامة</button>
+        </div>
+      </div>
+
+      <div id="bundleList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- Technical & Mobile Lock-Screen Guide Section -->
+    <section class="rounded-3xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/90 dark:border-amber-800/60 p-5 sm:p-6 space-y-5">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-extrabold text-lg shadow-sm">
+          📱
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-amber-100">
+            كيف تعمل إشعارات المتصفح وشاشة قفل الهاتف؟ وملاحظات تقنية مهمة
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-amber-200/80 mt-1 leading-relaxed">
+            لكي تظهر التنبيهات على شاشة هاتفك الخارجية أو شاشة القفل بأفضل شكل ممكن، يُرجى قراءة الإرشادات التالية بعناية:
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm leading-relaxed">
+        <div class="rounded-2xl bg-white/90 dark:bg-slate-900/80 p-4 border border-amber-200/70 dark:border-slate-800 space-y-2">
+          <h3 class="font-extrabold text-teal-700 dark:text-teal-300">١. الإضافة إلى الشاشة الرئيسية (PWA)</h3>
+          <p class="text-slate-600 dark:text-slate-300">
+            في أندرويد (Chrome) أو آيفون (Safari iOS 16.4+): افتح قائمة المتصفح واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>. يعمل التطبيق كتطبيق مستقل، وفي iOS تُعد الإضافة إلى الشاشة الرئيسية شرطاً أساسياً لتفعيل إشعارات الويب.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/90 dark:bg-slate-900/80 p-4 border border-amber-200/70 dark:border-slate-800 space-y-2">
+          <h3 class="font-extrabold text-teal-700 dark:text-teal-300">٢. أذونات الإشعارات وشاشة القفل</h3>
+          <p class="text-slate-600 dark:text-slate-300">
+            اضغط على <strong>«تفعيل الإشعارات»</strong> واسمح للمتصفح بإرسال التنبيهات. تأكد من إعدادات الهاتف أن إشعارات المتصفح أو التطبيق المضاف مسموح بها للظهور على <strong>شاشة القفل (Lock Screen)</strong> وعدم إخفاء محتواها.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/90 dark:bg-slate-900/80 p-4 border border-amber-200/70 dark:border-slate-800 space-y-2">
+          <h3 class="font-extrabold text-teal-700 dark:text-teal-300">٣. لماذا قد يتوقف الإرسال في الخلفية؟</h3>
+          <p class="text-slate-600 dark:text-slate-300">
+            تطبيقات الويب الخالصة (بدون خادم Push خارجي وService Worker مستقل) تعتمد على بقاء الصفحة أو تبويب المتصفح نشطاً أو في الخلفية القريبة. إذا أغلقت المتصفح كلياً أو فعّلت <strong>وضع توفير البطارية (Battery Saver)</strong>، قد يجمّد النظام المؤقتات حتى إعادة فتح الصفحة أو استخدام تطبيق أصلي/خادم Push.
+          </p>
+        </div>
+      </div>
+
+      <!-- Recent Triggered Log -->
+      <div class="pt-2">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-300">سجل الإشعارات المرسلة اليوم</span>
+          <span id="logCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-bold">0 تنبيه</span>
+        </div>
+        <div id="notificationLog" class="max-h-36 overflow-y-auto rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/60 dark:border-slate-800 p-3 text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+          <p class="text-slate-400">لم يتم إرسال أي إشعار بعد خلال هذه الجلسة.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast / Copy Feedback Box (Never using alert()) -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl">
+    تم النسخ
+  </div>
+
+  <script>
+    /**
+     * مواقيت وأذكار الشروق والغروب
+     * Single-file self-contained application handling:
+     * 1. Solar & Prayer time calculation (Sunrise, Sunset, Dhuhr, Asr, Maghrib, Isha, Iqamah).
+     * 2. Geolocation (GPS) with manual city fallback & localStorage persistence.
+     * 3. Web Notification API + In-App Alert Banner + Web Audio API chime.
+     * 4. Seven customizable daily Azkar/reminder slots including post-sunrise morning Azkar,
+     *    post-Dhuhr, post-Asr, post-Maghrib evening Azkar, post-Isha, after 12:00 AM midnight,
+     *    and during Iqamah.
+     */
+
+    // =========================================================================
+    // 1. PRESET CITIES & STATE MANAGEMENT
+    // =========================================================================
+    const PRESET_CITIES = {
+      amman:      { name: 'عمّان، الأردن', lat: 31.9539, lng: 35.9106, tz: 3 },
+      riyadh:     { name: 'الرياض، السعودية', lat: 24.7136, lng: 46.6753, tz: 3 },
+      makkah:     { name: 'مكة المكرمة، السعودية', lat: 21.3891, lng: 39.8579, tz: 3 },
+      madinah:    { name: 'المدينة المنورة، السعودية', lat: 24.5247, lng: 39.5692, tz: 3 },
+      cairo:      { name: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357, tz: 2 },
+      dubai:      { name: 'دبي، الإمارات', lat: 25.2048, lng: 55.2708, tz: 4 },
+      doha:       { name: 'الدوحة، قطر', lat: 25.2854, lng: 51.5310, tz: 3 },
+      kuwait:     { name: 'مدينة الكويت، الكويت', lat: 29.3759, lng: 47.9774, tz: 3 },
+      beirut:     { name: 'بيروت، لبنان', lat: 33.8938, lng: 35.5018, tz: 2 },
+      jerusalem:  { name: 'القدس، فلسطين', lat: 31.7683, lng: 35.2137, tz: 2 },
+      baghdad:    { name: 'بغداد، العراق', lat: 33.3152, lng: 44.3661, tz: 3 },
+      casablanca: { name: 'الدار البيضاء، المغرب', lat: 33.5731, lng: -7.5898, tz: 1 },
+      tunis:      { name: 'تونس، تونس', lat: 36.8065, lng: 10.1815, tz: 1 },
+      istanbul:   { name: 'إسطنبول، تركيا', lat: 41.0082, lng: 28.9784, tz: 3 },
+      london:     { name: 'لندن، المملكة المتحدة', lat: 51.5072, lng: -0.1276, tz: 0 }
+    };
+
+    // Azkar bundles for detailed browsing & copying
+    const AZKAR_BUNDLES = {
+      morning: {
+        title: 'أذكار الصباح (بعد الشروق)',
+        items: [
+          {
+            text: 'أستغفر الله وأستغفر لمن نمت عليه',
+            note: 'ذكر الصباح المخصص للمستخدم بعد شروق الشمس',
+            repeat: 'يُستحب استحضاره مع بداية الصباح'
+          },
+          {
+            text: 'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+            note: 'من أذكار الصباح المأثورة',
+            repeat: 'مرة واحدة'
+          },
+          {
+            text: 'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت وإليك النشور',
+            note: 'من أذكار الصباح المأثورة',
+            repeat: 'مرة واحدة'
+          },
+          {
+            text: 'سبحان الله وبحمده: عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته',
+            note: 'من أذكار الصباح المأثورة',
+            repeat: '٣ مرات'
+          }
+        ]
+      },
+      evening: {
+        title: 'أذكار المساء (بعد الغروب / المغرب)',
+        items: [
+          {
+            text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+            note: 'ذكر بعد المغرب وأذكار المساء',
+            repeat: '١٠ مرات أو ١٠٠ مرة'
+          },
+          {
+            text: 'أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+            note: 'من أذكار المساء المأثورة',
+            repeat: 'مرة واحدة'
+          },
+          {
+            text: 'أعوذ بكلمات الله التامات من شر ما خلق',
+            note: 'للحفظ والسكينة في المساء والليل',
+            repeat: '٣ مرات'
+          },
+          {
+            text: 'اللهم إني أسألك خير هذه الليلة؛ فتحها ونصرها ونورها وبركتها وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها',
+            note: 'دعاء المساء والليلة',
+            repeat: 'مرة واحدة'
+          }
+        ]
+      },
+      midnight: {
+        title: 'أذكار وأدعية مستحبة بعد الساعة ١٢ ليلاً',
+        items: [
+          {
+            text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، ولا حول ولا قوة إلا بالله',
+            note: 'ذكر مستحب عند الاستيقاظ أو السهر في جوف الليل',
+            repeat: 'مستحب'
+          },
+          {
+            text: 'اللهم اغفر لي وارحمني واهدني وعافني وارزقني، وأعوذ بك من ضيق المقام يوم القيامة',
+            note: 'من أدعية الليل والاستغفار في السحر',
+            repeat: 'حسب التيسر'
+          },
+          {
+            text: 'سبحان الملك القدوس، رب الملائكة والروح',
+            note: 'من تسبيحات الليل والقيام',
+            repeat: 'مرات متعددة'
+          }
+        ]
+      },
+      iqamah: {
+        title: 'أذكار وأدعية مستحبة خلال الإقامة وما بين الأذان والإقامة',
+        items: [
+          {
+            text: 'اللهم رب هذه الدعوة التامة، والصلاة القائمة، آتِ سيدنا محمداً الوسيلة والفضيلة، وابعثه مقاماً محموداً الذي وعدته',
+            note: 'الدعاء المأثور عند سماع النداء / بين الأذان والإقامة',
+            repeat: 'مرة واحدة'
+          },
+          {
+            text: 'أقامها الله وأدامها، وأصلحني وأصلح بي، واجعلني من عبادك الصالحين',
+            note: 'من الألفاظ المستحبة عند الإقامة وتسوية الصفوف والخشوع',
+            repeat: 'عند الإقامة'
+          },
+          {
+            text: 'اللهم إني أسألك من فضلك ورحمتك، وهيئ لي خشوعاً وحضوراً في صلاتي',
+            note: 'تهيئة القلب واستحضار الوقوف بين يدي الله قبيل تكبيرة الإحرام',
+            repeat: 'مستحب'
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'solar_azkar_app_state_v1';
+
+    const DEFAULT_STATE = {
+      cityKey: 'amman',
+      locationName: 'عمّان، الأردن',
+      lat: 31.9539,
+      lng: 35.9106,
+      tzOffset: null, // null means use browser local offset automatically
+      iqamahDelayMinutes: 15,
+      soundEnabled: true,
+      darkMode: false,
+      activeBundle: 'morning',
+      triggeredToday: {}, // map of slotId -> 'YYYY-MM-DD'
+      slots: {
+        morning: {
+          id: 'morning',
+          enabled: true,
+          label: 'الصباح (بعد الشروق)',
+          timingRule: 'بعد الشروق بـ ١٥ دقيقة',
+          offsetMinutes: 15,
+          anchor: 'sunrise',
+          fixedTime: null,
+          title: 'ذكر الصباح وأذكار الشروق',
+          body: 'أستغفر الله وأستغفر لمن نمت عليه — ولا تنسَ أذكار الصباح بعد شروق الشمس.',
+          extraAzkar: 'أصبحنا وأصبح الملك لله • اللهم بك أصبحنا وبك أمسينا'
+        },
+        after_dhuhr: {
+          id: 'after_dhuhr',
+          enabled: true,
+          label: 'بعد الظهر',
+          timingRule: 'بعد أذان الظهر بـ ٢٠ دقيقة',
+          offsetMinutes: 20,
+          anchor: 'dhuhr',
+          fixedTime: null,
+          title: 'ذكر بعد الظهر',
+          body: 'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
+          extraAzkar: 'تسبيح وتحميد وتهليل وتكبير بعد صلاة الظهر'
+        },
+        after_asr: {
+          id: 'after_asr',
+          enabled: true,
+          label: 'بعد العصر',
+          timingRule: 'بعد أذان العصر بـ ٢٠ دقيقة',
+          offsetMinutes: 20,
+          anchor: 'asr',
+          fixedTime: null,
+          title: 'ذكر بعد العصر — الصلاة على النبي',
+          body: 'الصلاة على النبي أو الصلاة الإبراهيمية: اللهم صلِّ على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد.',
+          extraAzkar: 'الإكثار من الصلاة والسلام على رسول الله ﷺ'
+        },
+        after_maghrib: {
+          id: 'after_maghrib',
+          enabled: true,
+          label: 'بعد المغرب (مع أذكار المساء)',
+          timingRule: 'بعد الغروب / المغرب بـ ١٥ دقيقة',
+          offsetMinutes: 15,
+          anchor: 'maghrib',
+          fixedTime: null,
+          title: 'ذكر بعد المغرب وأذكار المساء',
+          body: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير — ومعها أذكار المساء.',
+          extraAzkar: 'أمسينا وأمسى الملك لله • أعوذ بكلمات الله التامات'
+        },
+        after_isha: {
+          id: 'after_isha',
+          enabled: true,
+          label: 'بعد العشاء',
+          timingRule: 'بعد أذان العشاء بـ ٢٠ دقيقة',
+          offsetMinutes: 20,
+          anchor: 'isha',
+          fixedTime: null,
+          title: 'ذكر بعد العشاء',
+          body: 'الحمد لله وشكر لله',
+          extraAzkar: 'شكر الله على نعمه وتمام يومك'
+        },
+        midnight: {
+          id: 'midnight',
+          enabled: true,
+          label: 'بعد الساعة ١٢ ليلاً',
+          timingRule: 'الساعة ١٢:٠٥ صباحاً (بعد منتصف الليل)',
+          offsetMinutes: 5,
+          anchor: 'midnight',
+          fixedTime: '00:05',
+          title: 'ذكر مستحب بعد ١٢ ليلاً',
+          body: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير • اللهم اغفر لي وارحمني واهدني وعافني.',
+          extraAzkar: 'ذكر وذكرى في جوف الليل والسكينة'
+        },
+        iqamah: {
+          id: 'iqamah',
+          enabled: true,
+          label: 'أثناء الإقامة',
+          timingRule: 'عند وقت الإقامة (بعد الأذان)',
+          offsetMinutes: 0,
+          anchor: 'iqamah',
+          fixedTime: null,
+          title: 'ذكر ودعاء مستحب خلال الإقامة',
+          body: 'اللهم رب هذه الدعوة التامة والصلاة القائمة آتِ محمداً الوسيلة والفضيلة • أقامها الله وأدامها، وهيئ لي خشوعاً في صلاتي.',
+          extraAzkar: 'استحضار القلب وتسوية الصف والخشوع'
+        }
+      }
+    };
+
+    let appState = loadState();
+    let computedTimes = null;
+    let schedulerInterval = null;
+    let clockInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          slots: {
+            ...structuredClone(DEFAULT_STATE.slots),
+            ...(parsed.slots || {})
+          },
+          triggeredToday: parsed.triggeredToday || {}
+        };
+      } catch (err) {
+        console.error('Error loading state:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. ASTRONOMICAL & PRAYER TIME CALCULATIONS (SUNRISE, SUNSET, PRAYERS)
+    // =========================================================================
+    function degToRad(deg) { return (deg * Math.PI) / 180; }
+    function radToDeg(rad) { return (rad * 180) / Math.PI; }
+
+    function normalizeAngle(deg) {
+      let d = deg % 360;
+      if (d < 0) d += 360;
+      return d;
+    }
+
+    /**
+     * Computes day of year (1..366) for a given Date object in local time.
+     */
+    function getDayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60 * 1000);
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    /**
+     * Returns timezone offset in hours. Uses explicit tzOffset if set, otherwise browser offset.
+     */
+    function getTimezoneOffsetHours(date = new Date()) {
+      if (typeof appState.tzOffset === 'number') {
+        return appState.tzOffset;
+      }
+      return -date.getTimezoneOffset() / 60;
+    }
+
+    /**
+     * Calculates solar time (in decimal hours from 00:00) for a given zenith angle.
+     * zenith = 90.833 for standard sunrise/sunset (refraction + solar radius).
+     * isSunrise = true for morning, false for evening.
+     */
+    function calculateSolarEventHours(date, lat, lng, tzHours, zenith, isSunrise) {
+      const n = getDayOfYear(date);
+      const lngHour = lng / 15;
+      const t = n + ((isSunrise ? 6 : 18) - lngHour) / 24;
+
+      // Mean anomaly of the Sun
+      const M = (0.9856 * t) - 3.289;
+
+      // True longitude of the Sun
+      let L = M + (1.916 * Math.sin(degToRad(M))) + (0.020 * Math.sin(degToRad(2 * M))) + 282.634;
+      L = normalizeAngle(L);
+
+      // Right ascension of the Sun
+      let RA = radToDeg(Math.atan(0.91764 * Math.tan(degToRad(L))));
+      RA = normalizeAngle(RA);
+
+      // Right ascension value needs to be in the same quadrant as L
+      const Lquadrant = Math.floor(L / 90) * 90;
+      const RAquadrant = Math.floor(RA / 90) * 90;
+      RA = (RA + (Lquadrant - RAquadrant)) / 15;
+
+      // Declination of the Sun
+      const sinDec = 0.39782 * Math.sin(degToRad(L));
+      const cosDec = Math.cos(Math.asin(sinDec));
+
+      // Local hour angle
+      const cosH = (Math.cos(degToRad(zenith)) - (sinDec * Math.sin(degToRad(lat)))) /
+                   (cosDec * Math.cos(degToRad(lat)));
+
+      if (cosH > 1 || cosH < -1) {
+        return null; // Polar edge case
+      }
+
+      let H = isSunrise ? (360 - radToDeg(Math.acos(cosH))) : radToDeg(Math.acos(cosH));
+      H = H / 15;
+
+      // Local mean time of rising/setting
+      const T = H + RA - (0.06571 * t) - 6.622;
+
+      // Adjust back to UTC
+      let UT = (T - lngHour) % 24;
+      if (UT < 0) UT += 24;
+
+      // Convert to local timezone
+      let localTime = (UT + tzHours) % 24;
+      if (localTime < 0) localTime += 24;
+
+      return localTime;
+    }
+
+    /**
+     * Converts decimal hours (e.g. 6.5) into a Date object on `baseDate`.
+     */
+    function hoursToDate(baseDate, decimalHours) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 0, 0, 0, 0);
+      const totalMinutes = Math.round(decimalHours * 60);
+      d.setMinutes(totalMinutes);
+      return d;
+    }
+
+    /**
+     * Computes Sunrise, Sunset, Dhuhr, Asr, Maghrib, Isha, and Iqamah times for a given date.
+     */
+    function computeDailySchedule(date = new Date()) {
+      const { lat, lng, iqamahDelayMinutes } = appState;
+      const tz = getTimezoneOffsetHours(date);
+
+      const sunriseDec = calculateSolarEventHours(date, lat, lng, tz, 90.833, true) ?? 6.25;
+      const sunsetDec  = calculateSolarEventHours(date, lat, lng, tz, 90.833, false) ?? 17.5;
+
+      // Solar noon / Dhuhr (midpoint between sunrise and sunset + slight equation buffer)
+      const dhuhrDec = (sunriseDec + sunsetDec) / 2;
+
+      // Asr approximation: ~3.25 hours after Dhuhr (varies seasonally; clean solar estimate)
+      const asrDec = dhuhrDec + 3.25;
+
+      // Maghrib equals sunset
+      const maghribDec = sunsetDec;
+
+      // Isha ~1.35 hours after sunset
+      const ishaDec = sunsetDec + 1.35;
+
+      const sunrise = hoursToDate(date, sunriseDec);
+      const sunset  = hoursToDate(date, sunsetDec);
+      const dhuhr   = hoursToDate(date, dhuhrDec);
+      const asr     = hoursToDate(date, asrDec);
+      const maghrib = hoursToDate(date, maghribDec);
+      const isha    = hoursToDate(date, ishaDec);
+
+      // Iqamah reference: default to Dhuhr + delay (or next upcoming prayer's Iqamah)
+      const delay = Number(iqamahDelayMinutes) || 15;
+      const now = new Date();
+      const prayers = [
+        { name: 'الفجر', time: new Date(sunrise.getTime() - 75 * 60000) },
+        { name: 'الظهر', time: dhuhr },
+        { name: 'العصر', time: asr },
+        { name: 'المغرب', time: maghrib },
+        { name: 'العشاء', time: isha }
+      ];
+
+      // Find the most recent or next prayer to anchor Iqamah
+      let targetPrayer = prayers[1]; // Dhuhr default
+      for (let i = prayers.length - 1; i >= 0; i--) {
+        if (now >= prayers[i].time) {
+          targetPrayer = prayers[i];
+          break;
+        }
+      }
+      const iqamahTime = new Date(targetPrayer.time.getTime() + delay * 60000);
+
+      return {
+        sunrise,
+        sunset,
+        dhuhr,
+        asr,
+        maghrib,
+        isha,
+        iqamahTime,
+        iqamahPrayerName: targetPrayer.name
+      };
+    }
+
+    /**
+     * Resolves the scheduled Date for a specific Azkar slot on a given `baseDate`.
+     */
+    function getSlotScheduledDate(slot, schedule, baseDate = new Date()) {
+      const y = baseDate.getFullYear();
+      const m = baseDate.getMonth();
+      const d = baseDate.getDate();
+
+      if (slot.fixedTime) {
+        const [hh, mm] = slot.fixedTime.split(':').map(Number);
+        return new Date(y, m, d, hh || 0, mm || 0, 0, 0);
+      }
+
+      const offsetMs = (Number(slot.offsetMinutes) || 0) * 60000;
+
+      switch (slot.anchor) {
+        case 'sunrise':
+          return new Date(schedule.sunrise.getTime() + offsetMs);
+        case 'dhuhr':
+          return new Date(schedule.dhuhr.getTime() + offsetMs);
+        case 'asr':
+          return new Date(schedule.asr.getTime() + offsetMs);
+        case 'maghrib':
+          return new Date(schedule.maghrib.getTime() + offsetMs);
+        case 'isha':
+          return new Date(schedule.isha.getTime() + offsetMs);
+        case 'iqamah':
+          return new Date(schedule.iqamahTime.getTime() + offsetMs);
+        default:
+          return new Date(y, m, d, 12, 0, 0, 0);
+      }
+    }
+
+    // =========================================================================
+    // 3. FORMATTING & SOUND / NOTIFICATION DELIVERY
+    // =========================================================================
+    function formatTimeAR(date) {
+      if (!(date instanceof Date) || isNaN(date)) return '--:--';
+      return date.toLocaleTimeString('ar-JO', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    function formatDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBox');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    /**
+     * Gentle notification chime using Web Audio API (no external audio URL required).
+     */
+    function playGentleChime() {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 peaceful triad
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.65);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.7);
+        });
+      } catch (e) {
+        console.warn('Audio chime skipped:', e);
+      }
+    }
+
+    /**
+     * Renders an prominent in-app banner alert so the user always sees the Azkar
+     * even if browser system notifications are blocked or in preview sandbox.
+     */
+    function showInAppAlertBanner(title, body, tag = 'azkar') {
+      const container = document.getElementById('inAppBannerContainer');
+      const banner = document.createElement('div');
+      banner.className = 'alert-enter rounded-2xl bg-gradient-to-l from-teal-700 to-emerald-800 text-white p-4 shadow-lg border border-teal-400/30 flex items-start justify-between gap-4';
+      banner.setAttribute('role', 'alert');
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'space-y-1';
+
+      const heading = document.createElement('div');
+      heading.className = 'text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-2';
+      heading.textContent = `✨ ${title}`;
+
+      const msg = document.createElement('p');
+      msg.className = 'text-sm sm:text-base font-bold leading-relaxed text-white';
+      msg.textContent = body;
+
+      textWrap.appendChild(heading);
+      textWrap.appendChild(msg);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0 transition';
+      closeBtn.textContent = 'إغلاق';
+      closeBtn.addEventListener('click', () => banner.remove());
+
+      banner.appendChild(textWrap);
+      banner.appendChild(closeBtn);
+      container.prepend(banner);
+    }
+
+    /**
+     * Appends an entry to the on-page session notification log.
+     */
+    function appendNotificationLog(title, body, viaSystem) {
+      const logEl = document.getElementById('notificationLog');
+      const badgeEl = document.getElementById('logCountBadge');
+
+      if (logEl.querySelector('p.text-slate-400')) {
+        logEl.innerHTML = '';
+      }
+
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap items-center justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800 last:border-none';
+
+      const timeStr = new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const channelText = viaSystem ? 'إشعار نظام + داخل التطبيق' : 'تنبيه داخل التطبيق';
+
+      row.innerHTML = `
+        <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHTML(title)} — <span class="font-normal">${escapeHTML(body)}</span></span>
+        <span class="text-[11px] text-teal-700 dark:text-teal-300 font-semibold">${timeStr} (${channelText})</span>
+      `;
+      logEl.prepend(row);
+
+      const count = logEl.children.length;
+      badgeEl.textContent = `${count} ${count === 1 ? 'تنبيه' : 'تنبيهات'}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Sends a Web Notification (if permitted) + In-App Banner + Sound Chime.
+     */
+    async function triggerAzkarNotification(slot, { isTest = false } = {}) {
+      const title = isTest ? `[تجربة] ${slot.title}` : slot.title;
+      const body = slot.body;
+
+      playGentleChime();
+      showInAppAlertBanner(title, body, slot.id);
+
+      let sentSystemNotification = false;
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          // Prefer serviceWorker registration if available on mobile/PWA, otherwise Notification constructor
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && typeof reg.showNotification === 'function') {
+              await reg.showNotification(title, {
+                body,
+                dir: 'rtl',
+                lang: 'ar',
+                tag: `azkar-${slot.id}-${isTest ? Date.now() : formatDateKey()}`,
+                renotify: true,
+                vibrate: [180, 90, 180]
+              });
+              sentSystemNotification = true;
+            }
+          }
+          if (!sentSystemNotification) {
+            const notif = new Notification(title, {
+              body,
+              dir: 'rtl',
+              lang: 'ar',
+              tag: `azkar-${slot.id}-${isTest ? Date.now() : formatDateKey()}`
+            });
+            notif.onclick = () => {
+              window.focus();
+              notif.close();
+            };
+            sentSystemNotification = true;
+          }
+        } catch (err) {
+          console.warn('System Notification failed, fallback to in-app banner:', err);
+        }
+      }
+
+      appendNotificationLog(title, body, sentSystemNotification);
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('متصفحك لا يدعم إشعارات النظام؛ ستعمل التنبيهات الداخلية والصوتية.');
+        updatePermissionBadge();
+        return;
+      }
+      try {
+        const result = await Notification.requestPermission();
+        updatePermissionBadge();
+        if (result === 'granted') {
+          showToast('تم تفعيل إشعارات المتصفح بنجاح!');
+          playGentleChime();
+        } else if (result === 'denied') {
+          showToast('تم رفض الإشعارات؛ يمكنك تفعيلها من إعدادات الموقع في المتصفح.');
+        } else {
+          showToast('لم يتم منح إذن الإشعارات بعد.');
+        }
+      } catch (err) {
+        console.error('Permission request error:', err);
+        showToast('تعذر طلب إذن الإشعارات في هذا الإطار.');
+      }
+    }
+
+    function updatePermissionBadge() {
+      const badge = document.getElementById('permBadge');
+      const btn = document.getElementById('requestPermBtn');
+      if (!('Notification' in window)) {
+        badge.textContent = 'غير مدعوم';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        badge.textContent = 'مفعل ✓';
+        btn.classList.remove('bg-teal-600', 'hover:bg-teal-700');
+        btn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
+      } else if (Notification.permission === 'denied') {
+        badge.textContent = 'محظور';
+        btn.classList.remove('bg-emerald-700');
+        btn.classList.add('bg-slate-600', 'hover:bg-slate-700');
+      } else {
+        badge.textContent = 'غير مفعل';
+      }
+    }
+
+    // =========================================================================
+    // 4. GEOLOCATION & CITY SELECTION
+    // =========================================================================
+    function detectUserLocation() {
+      const gpsBtn = document.getElementById('gpsBtn');
+      if (!('geolocation' in navigator)) {
+        showToast('تحديد الموقع الجغرافي غير مدعوم؛ تم استخدام المدينة المختارة.');
+        return;
+      }
+
+      gpsBtn.disabled = true;
+      gpsBtn.textContent = '⏳ جاري تحديد الموقع...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          appState.lat = Number(pos.coords.latitude.toFixed(4));
+          appState.lng = Number(pos.coords.longitude.toFixed(4));
+          appState.locationName = `موقعي الحالي (GPS)`;
+          appState.tzOffset = null; // match device timezone
+          saveState();
+          refreshAllUI();
+          showToast('تم تحديث إحداثيات موقعك وحساب الشروق والغروب بدقة.');
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = '🎯 تحديد موقعي GPS';
+        },
+        (err) => {
+          console.warn('Geolocation error:', err);
+          showToast('تعذر الوصول إلى GPS؛ يمكنك اختيار مدينتك من القائمة المنسدلة.');
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = '🎯 تحديد موقعي GPS';
+        },
+        { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }
+      );
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING (TIMES STRIP, 7 SLOTS, NEXT COUNTDOWN, BUNDLES)
+    // =========================================================================
+    function renderTimesStrip() {
+      computedTimes = computeDailySchedule(new Date());
+      const grid = document.getElementById('timesGrid');
+      const items = [
+        { label: 'الشروق', time: formatTimeAR(computedTimes.sunrise), accent: 'text-amber-600 dark:text-amber-400', icon: '🌅' },
+        { label: 'الظهر', time: formatTimeAR(computedTimes.dhuhr), accent: 'text-teal-700 dark:text-teal-300', icon: '☀️' },
+        { label: 'العصر', time: formatTimeAR(computedTimes.asr), accent: 'text-teal-700 dark:text-teal-300', icon: '🌤️' },
+        { label: 'الغروب / المغرب', time: formatTimeAR(computedTimes.maghrib), accent: 'text-orange-600 dark:text-orange-400', icon: '🌇' },
+        { label: 'العشاء', time: formatTimeAR(computedTimes.isha), accent: 'text-indigo-600 dark:text-indigo-400', icon: '🌙' },
+        { label: `الإقامة (${computedTimes.iqamahPrayerName})`, time: formatTimeAR(computedTimes.iqamahTime), accent: 'text-emerald-700 dark:text-emerald-300', icon: '🕌' }
+      ];
+
+      grid.innerHTML = items.map(item => `
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-3 text-center">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">${item.icon} ${item.label}</div>
+          <div class="text-sm sm:text-base font-extrabold ${item.accent}">${item.time}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('locationNameText').textContent = appState.locationName;
+      const latDir = appState.lat >= 0 ? 'شمالاً' : 'جنوباً';
+      const lngDir = appState.lng >= 0 ? 'شرقاً' : 'غرباً';
+      document.getElementById('coordsText').textContent =
+        `الإحداثيات: ${Math.abs(appState.lat).toFixed(4)}° ${latDir}، ${Math.abs(appState.lng).toFixed(4)}° ${lngDir}`;
+    }
+
+    function renderSlotsCards() {
+      const schedule = computedTimes || computeDailySchedule(new Date());
+      const container = document.getElementById('slotsContainer');
+      const todayKey = formatDateKey();
+
+      const slotOrder = ['morning', 'after_dhuhr', 'after_asr', 'after_maghrib', 'after_isha', 'midnight', 'iqamah'];
+
+      container.innerHTML = slotOrder.map((id) => {
+        const slot = appState.slots[id];
+        const scheduledDate = getSlotScheduledDate(slot, schedule, new Date());
+        const isTriggeredToday = appState.triggeredToday[id] === todayKey;
+
+        return `
+          <article class="rounded-3xl bg-white dark:bg-slate-900 border ${slot.enabled ? 'border-slate-200/90 dark:border-slate-800' : 'border-slate-200/50 dark:border-slate-800/50 opacity-75'} p-5 shadow-sm flex flex-col justify-between gap-4 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300">
+                      ${escapeHTML(slot.label)}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono">
+                      ${formatTimeAR(scheduledDate)}
+                    </span>
+                    ${isTriggeredToday ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">أُرسل اليوم ✓</span>` : ''}
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-2">
+                    ${escapeHTML(slot.title)}
+                  </h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    التوقيت: ${escapeHTML(slot.timingRule)}
+                  </p>
+                </div>
+
+                <!-- Toggle Switch -->
+                <label class="inline-flex items-center cursor-pointer shrink-0 mt-1" title="تفعيل أو تعطيل هذا التنبيه">
+                  <input type="checkbox" data-slot-toggle="${slot.id}" class="sr-only peer" ${slot.enabled ? 'checked' : ''} />
+                  <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-teal-500 dark:bg-slate-700 rounded-full peer peer-checked:after:-translate-x-5 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600 relative"></div>
+                </label>
+              </div>
+
+              <!-- Azkar Text Box -->
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200/60 dark:border-slate-700/60">
+                <p class="text-sm font-bold leading-relaxed text-slate-800 dark:text-slate-100">
+                  ${escapeHTML(slot.body)}
+                </p>
+                <p class="text-xs text-teal-700 dark:text-teal-300 mt-1.5 font-semibold">
+                  ${escapeHTML(slot.extraAzkar)}
+                </p>
+              </div>
+
+              <!-- Optional Offset Adjustment for Solar/Prayer Anchored Slots -->
+              ${!slot.fixedTime ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                  <label for="offset-${slot.id}" class="font-semibold">إزاحة التوقيت (دقائق):</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="offset-${slot.id}" data-slot-offset="${slot.id}" type="number" min="-30" max="90" value="${slot.offsetMinutes}"
+                      class="w-20 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-center font-bold text-slate-800 dark:text-slate-100" />
+                    <span class="text-[11px] text-slate-400">دقيقة</span>
+                  </div>
+                </div>
+              ` : `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                  <label for="fixed-${slot.id}" class="font-semibold">وقت التنبيه الليلي:</label>
+                  <input id="fixed-${slot.id}" data-slot-fixed="${slot.id}" type="time" value="${slot.fixedTime}"
+                    class="rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-bold text-slate-800 dark:text-slate-100" />
+                </div>
+              `}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" data-copy-text="${escapeHTML(slot.body)}"
+                class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+                📋 نسخ الذكر
+              </button>
+              <button type="button" data-test-slot="${slot.id}"
+                class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+                🔔 تجربة الإشعار
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach listeners for toggles, offsets, fixed times, copy, and test buttons
+      container.querySelectorAll('[data-slot-toggle]').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-slot-toggle');
+          appState.slots[id].enabled = e.target.checked;
+          saveState();
+          renderSlotsCards();
+          updateNextCountdown();
+        });
+      });
+
+      container.querySelectorAll('[data-slot-offset]').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-slot-offset');
+          const val = parseInt(e.target.value, 10);
+          if (!Number.isNaN(val)) {
+            appState.slots[id].offsetMinutes = Math.max(-30, Math.min(90, val));
+            appState.slots[id].timingRule = `إزاحة ${appState.slots[id].offsetMinutes >= 0 ? '+' : ''}${appState.slots[id].offsetMinutes} دقيقة من الميقات`;
+            saveState();
+            renderSlotsCards();
+            updateNextCountdown();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-slot-fixed]').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-slot-fixed');
+          if (e.target.value) {
+            appState.slots[id].fixedTime = e.target.value;
+            appState.slots[id].timingRule = `مجدول عند ${e.target.value}`;
+            saveState();
+            renderSlotsCards();
+            updateNextCountdown();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-copy-text]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyToClipboard(btn.getAttribute('data-copy-text'));
+        });
+      });
+
+      container.querySelectorAll('[data-test-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-test-slot');
+          triggerAzkarNotification(appState.slots[id], { isTest: true });
+        });
+      });
+    }
+
+    function renderBundleSection() {
+      const bundle = AZKAR_BUNDLES[appState.activeBundle] || AZKAR_BUNDLES.morning;
+      document.getElementById('bundleHeading').textContent = bundle.title;
+
+      document.querySelectorAll('.bundle-tab').forEach(tab => {
+        const isSelected = tab.getAttribute('data-bundle') === appState.activeBundle;
+        tab.className = isSelected
+          ? 'bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white transition'
+          : 'bundle-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      const listEl = document.getElementById('bundleList');
+      listEl.innerHTML = bundle.items.map(item => `
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <p class="text-sm sm:text-base font-bold leading-relaxed text-slate-900 dark:text-white">
+              ${escapeHTML(item.text)}
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              ${escapeHTML(item.note)}
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/50 dark:border-slate-700/50">
+            <span class="text-xs font-bold text-teal-700 dark:text-teal-300">${escapeHTML(item.repeat)}</span>
+            <button type="button" data-bundle-copy="${escapeHTML(item.text)}"
+              class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-teal-50 text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+              نسخ
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-bundle-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-bundle-copy')));
+      });
+    }
+
+    function copyToClipboard(text) {
+      if (!text) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ الذكر إلى الحافظة');
+      } catch (err) {
+        showToast('تعذر النسخ تلقائياً');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================================
+    // 6. REAL-TIME CLOCK, COUNTDOWN & AUTOMATIC SCHEDULER
+    // =========================================================================
+    let upcomingSlotRef = null;
+
+    function updateNextCountdown() {
+      const now = new Date();
+      const todaySchedule = computeDailySchedule(now);
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tomorrowSchedule = computeDailySchedule(tomorrow);
+
+      const enabledSlots = Object.values(appState.slots).filter(s => s.enabled);
+      if (enabledSlots.length === 0) {
+        document.getElementById('nextSlotTitle').textContent = 'جميع التنبيهات متوقفة حالياً';
+        document.getElementById('nextSlotQuote').textContent = 'فعّل أي ذكر من الجدول بالأسفل ليبدأ العد التنازلي وإرسال التنبيهات.';
+        document.getElementById('nextSlotTimeBadge').textContent = '--:--';
+        document.getElementById('nextCountdown').textContent = '--:--:--';
+        upcomingSlotRef = null;
+        return;
+      }
+
+      let nearest = null;
+
+      for (const slot of enabledSlots) {
+        let candidate = getSlotScheduledDate(slot, todaySchedule, now);
+        // If already passed by more than 1 minute today, look at tomorrow's occurrence
+        if (candidate.getTime() <= now.getTime() - 60000) {
+          candidate = getSlotScheduledDate(slot, tomorrowSchedule, tomorrow);
+        }
+        if (!nearest || candidate.getTime() < nearest.date.getTime()) {
+          nearest = { slot, date: candidate };
+        }
+      }
+
+      upcomingSlotRef = nearest ? nearest.slot : null;
+
+      if (nearest) {
+        document.getElementById('nextSlotTitle').textContent = nearest.slot.title;
+        document.getElementById('nextSlotQuote').textContent = nearest.slot.body;
+        document.getElementById('nextSlotTimeBadge').textContent = formatTimeAR(nearest.date);
+
+        const diffMs = Math.max(0, nearest.date.getTime() - now.getTime());
+        const totalSec = Math.floor(diffMs / 1000);
+        const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        document.getElementById('nextCountdown').textContent = `${hrs}:${mins}:${secs}`;
+      }
+    }
+
+    /**
+     * Checks every few seconds if any enabled slot has reached its scheduled time today.
+     */
+    function runSchedulerTick() {
+      const now = new Date();
+      const todayKey = formatDateKey(now);
+      const schedule = computeDailySchedule(now);
+
+      // Update live header clock
+      const dateFormatted = now.toLocaleDateString('ar-JO', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      const timeFormatted = now.toLocaleTimeString('ar-JO', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      document.getElementById('liveClockSub').textContent = `${dateFormatted} • ${timeFormatted}`;
+
+      // Check each slot
+      for (const slot of Object.values(appState.slots)) {
+        if (!slot.enabled) continue;
+        if (appState.triggeredToday[slot.id] === todayKey) continue;
+
+        const targetTime = getSlotScheduledDate(slot, schedule, now);
+        const diffSec = (now.getTime() - targetTime.getTime()) / 1000;
+
+        // Trigger if within a 90-second window after targetTime
+        if (diffSec >= 0 && diffSec <= 90) {
+          appState.triggeredToday[slot.id] = todayKey;
+          saveState();
+          triggerAzkarNotification(slot, { isTest: false });
+          renderSlotsCards();
+        }
+      }
+
+      updateNextCountdown();
+    }
+
+    // =========================================================================
+    // 7. THEME, CONTROLS & INITIALIZATION
+    // =========================================================================
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      if (appState.darkMode) {
+        htmlEl.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+      } else {
+        htmlEl.classList.remove('dark');
+        document.getElementById('themeIcon').textContent = '🌙';
+      }
+    }
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (appState.soundEnabled) {
+        icon.textContent = '🔔';
+        label.textContent = 'الصوت مفعل';
+      } else {
+        icon.textContent = '🔕';
+        label.textContent = 'الصوت مكتوم';
+      }
+    }
+
+    function refreshAllUI() {
+      applyTheme();
+      updateSoundButtonUI();
+      updatePermissionBadge();
+      renderTimesStrip();
+      renderSlotsCards();
+      renderBundleSection();
+      updateNextCountdown();
+    }
+
+    function bindEvents() {
+      document.getElementById('requestPermBtn').addEventListener('click', requestNotificationPermission);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        appState.darkMode = !appState.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        saveState();
+        updateSoundButtonUI();
+        if (appState.soundEnabled) playGentleChime();
+        showToast(appState.soundEnabled ? 'تم تفعيل نغمة التنبيه' : 'تم كتم نغمة التنبيه');
+      });
+
+      document.getElementById('gpsBtn').addEventListener('click', detectUserLocation);
+
+      const citySelect = document.getElementById('citySelect');
+      citySelect.value = appState.cityKey in PRESET_CITIES ? appState.cityKey : 'amman';
+      citySelect.addEventListener('change', (e) => {
+        const key = e.target.value;
+        const city = PRESET_CITIES[key];
+        if (city) {
+          appState.cityKey = key;
+          appState.locationName = city.name;
+          appState.lat = city.lat;
+          appState.lng = city.lng;
+          appState.tzOffset = city.tz;
+          saveState();
+          refreshAllUI();
+          showToast(`تم الضبط على ${city.name}`);
+        }
+      });
+
+      const iqamahInput = document.getElementById('iqamahDelayInput');
+      iqamahInput.value = appState.iqamahDelayMinutes || 15;
+      iqamahInput.addEventListener('change', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!Number.isNaN(val)) {
+          appState.iqamahDelayMinutes = Math.max(5, Math.min(45, val));
+          saveState();
+          renderTimesStrip();
+          renderSlotsCards();
+          updateNextCountdown();
+          showToast(`تم تحديث مدة الإقامة إلى ${appState.iqamahDelayMinutes} دقيقة`);
+        }
+      });
+
+      document.getElementById('testNextSlotBtn').addEventListener('click', () => {
+        const slotToTest = upcomingSlotRef || appState.slots.morning;
+        triggerAzkarNotification(slotToTest, { isTest: true });
+      });
+
+      document.getElementById('enableAllSlotsBtn').addEventListener('click', () => {
+        Object.values(appState.slots).forEach(s => { s.enabled = true; });
+        saveState();
+        renderSlotsCards();
+        updateNextCountdown();
+        showToast('تم تفعيل جميع مواقيت الأذكار السبعة');
+      });
+
+      document.getElementById('resetTriggeredBtn').addEventListener('click', () => {
+        appState.triggeredToday = {};
+        saveState();
+        renderSlotsCards();
+        showToast('تمت إعادة ضبط سجل إرسال اليوم');
+      });
+
+      document.querySelectorAll('.bundle-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          appState.activeBundle = tab.getAttribute('data-bundle');
+          saveState();
+          renderBundleSection();
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        bindEvents();
+        refreshAllUI();
+        runSchedulerTick();
+
+        // Check schedule every 5 seconds for timely notifications
+        schedulerInterval = setInterval(runSchedulerTick, 5000);
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showInAppAlertBanner('تنبيه تقني', 'حدث خطأ أثناء تهيئة التطبيق، يرجى إعادة تحميل الصفحة.');
+      }
+    });
+  </script>
+</body>
+</html>
