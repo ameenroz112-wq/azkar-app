@@ -20,11 +20,11 @@ jobs:
           cp .github/workflows/www/index.html www/index.html
           node -e '
             const fs = require("fs");
-            let html = fs.readFileSync("www/index.html", "utf8");
-            const bridge = `<script>
-              document.addEventListener("DOMContentLoaded", () => {
-                const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-                if (LN) {
+            const bridgeCode = `
+              (function() {
+                function initBridge() {
+                  const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+                  if (!LN) return;
                   window.Notification = function(title, opts) {
                     LN.schedule({
                       notifications: [{
@@ -36,15 +36,22 @@ jobs:
                     });
                   };
                   window.Notification.permission = "granted";
-                  window.Notification.requestPermission = async () => {
+                  window.Notification.requestPermission = async function() {
                     const res = await LN.requestPermissions();
                     window.Notification.permission = res.display;
                     return res.display;
                   };
                 }
-              });
-            <\/script>`;
-            html = html.replace("<head>", "<head>\n" + bridge);
+                if (document.readyState === "loading") {
+                  document.addEventListener("DOMContentLoaded", initBridge);
+                } else {
+                  initBridge();
+                }
+              })();
+            `;
+            fs.writeFileSync("www/bridge.js", bridgeCode);
+            let html = fs.readFileSync("www/index.html", "utf8");
+            html = html.replace("</body>", "<script src=\"bridge.js\"></script>\n</body>");
             fs.writeFileSync("www/index.html", html);
           '
           node -e 'const fs=require("fs"); fs.writeFileSync("package.json", JSON.stringify({name:"azkar-app",version:"1.0.0",dependencies:{"@capacitor/core":"^6.0.0","@capacitor/android":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},devDependencies:{"@capacitor/cli":"^6.0.0"}}))'
