@@ -18,6 +18,35 @@ jobs:
         run: |
           mkdir -p www
           cp .github/workflows/www/index.html www/index.html
+          node -e '
+            const fs = require("fs");
+            let html = fs.readFileSync("www/index.html", "utf8");
+            const bridge = `<script>
+              document.addEventListener("DOMContentLoaded", () => {
+                const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+                if (LN) {
+                  window.Notification = function(title, opts) {
+                    LN.schedule({
+                      notifications: [{
+                        title: title,
+                        body: (opts && opts.body) || "",
+                        id: Math.floor(Math.random() * 100000),
+                        schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true }
+                      }]
+                    });
+                  };
+                  window.Notification.permission = "granted";
+                  window.Notification.requestPermission = async () => {
+                    const res = await LN.requestPermissions();
+                    window.Notification.permission = res.display;
+                    return res.display;
+                  };
+                }
+              });
+            <\/script>`;
+            html = html.replace("<head>", "<head>\n" + bridge);
+            fs.writeFileSync("www/index.html", html);
+          '
           node -e 'const fs=require("fs"); fs.writeFileSync("package.json", JSON.stringify({name:"azkar-app",version:"1.0.0",dependencies:{"@capacitor/core":"^6.0.0","@capacitor/android":"^6.0.0","@capacitor/local-notifications":"^6.0.0"},devDependencies:{"@capacitor/cli":"^6.0.0"}}))'
           node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.azkar.sunrise",appName:"AzkarApp",webDir:"www"}))'
           npm install
